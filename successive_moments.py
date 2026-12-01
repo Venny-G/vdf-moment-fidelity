@@ -42,7 +42,7 @@ def components(order):
             yield a, b, order - a - b
 
 
-def mixture_moments(order=8, L=None, N=None):
+def mixture_moments(order=8, L=None, N=None, *, alpha=BEAM_FRACTION, sigma_b=BEAM_SIGMA):
     """Return M0=density, M1=bulk velocity, and unnormalized central tensors.
 
     N selects composite midpoint integration on [-L,L]^3. With N omitted
@@ -56,8 +56,8 @@ def mixture_moments(order=8, L=None, N=None):
             raise ValueError("sampled moments require a half-width and positive N")
         nodes = ((np.arange(N) + 0.5) / N * 2 - 1) * L
 
-    populations = [(1 - BEAM_FRACTION, 0.0, CORE_SIGMA),
-                   (BEAM_FRACTION, BEAM_DRIFT, BEAM_SIGMA)]
+    populations = [(1 - alpha, 0.0, CORE_SIGMA),
+                   (alpha, BEAM_DRIFT, sigma_b)]
     axes = []
     density = momentum = 0.0
     for fraction, drift, sigma in populations:
