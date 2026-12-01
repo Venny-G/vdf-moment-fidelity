@@ -5,7 +5,15 @@ def maxwellian(vx, vy, vz, sigma, drift = 0):
     exponent = -((vx-drift)**2 + vy**2 + vz**2)
     return coefficient * np.exp(exponent / (2*sigma**2))
 
-def core_beam(vx, vy, vz, alpha= 0.05, drift=2, sigma_c=1, sigma_b=0.4):
+# Shared by the sampled VDF and the analytic resolution study.
+BEAM_FRACTION = 0.05
+BEAM_DRIFT = 2.0
+CORE_SIGMA = 1.0
+BEAM_SIGMA = 0.4
+
+
+def core_beam(vx, vy, vz, alpha=BEAM_FRACTION, drift=BEAM_DRIFT,
+              sigma_c=CORE_SIGMA, sigma_b=BEAM_SIGMA):
     core = maxwellian(vx, vy, vz, sigma_c)
     beam = maxwellian(vx, vy, vz, sigma_b, drift)
 
