@@ -4,6 +4,15 @@ Calc-III Honors Project - Computational VDF and successive moment fidelity.
 
 This project studies how finite velocity-space resolution affects the moments of a non-Maxwellian plasma distribution. The first test case is a three-dimensional Gaussian core plus a narrow drifting beam.
 
+## Core plus a shoulder: simulations and a Wind measurement
+
+The fall question is whether a well-integrated low-order moment can conceal a poorly sampled secondary population. Start with the [observed shoulder](results/wind_shoulder.png) and [measurement provenance](data/README.md).
+
+- Run `python beam_cases.py` with NumPy for the [injection sweep](results/beam_injections.csv), [sampled three-population profiles](results/three_population_profiles.csv), and [reconstructed Wind cases](results/wind_fit_coarsening.csv). All relative errors are fractions. M0 through M4 use the conventions below. Peak recovery refers to the labeled secondary Gaussian in the simulation.
+- The bell-plus-shoulder model uses (1−α) core + α beam. The three-population control uses (1−b−α) core + b primary + α weak beam. The injected fraction comes from the core, keeping total density and the primary beam fixed. We set b = 0.05, core width 1, primary width 0.4, primary drift +2, and weak-beam drift −2 in the three-population test. The simple two-population test places its beam at +2. Opposite drift in the three-population case is a synthetic choice. With widths 0.4 and weak fraction 0.001, the 12³ three-population case gives 2.37% total pressure error, 28.4% error in the weak-induced pressure change, and 9.60% peak recovery.
+- Run `python wind_spectrum.py` with NumPy, SciPy and Matplotlib to compare one and two bells on the [digitized Wind histogram](data/wind_swe_20081104_fig2.csv). Inspect [bin-by-bin predictions](results/wind_bin_predictions.csv) and [profile changes under coarsening](results/wind_profile_moments.csv). Grouping three adjacent bins removes the secondary local maximum while changing the windowed centroid by 0.10 km/s. The original 11-bin spectrum is the reference for this operation.
+- Run `python -m unittest test_beam_cases test_weak_beam test_successive_moments` to check the simulations and rebinning.
+
 ## Baseline
 
 Normalized density is 1. The core standard deviation is 1, the beam standard deviation is 0.4, the beam fraction is 0.05, and its drift along x is 2. The velocity domain is [-6, 6] along each axis.

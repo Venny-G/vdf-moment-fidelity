@@ -1,0 +1,4 @@
+doy,core_fraction,core_fraction_err,beam_fraction,beam_fraction_err,core_beta_parallel,core_beta_err,beam_beta_parallel,beam_beta_err,core_Tperp_over_Tpar,core_anisotropy_err,beam_Tperp_over_Tpar,beam_anisotropy_err,drift_kms,drift_err_kms,alfven_kms,alfven_err_kms
+309.4540,0.77,0.06,0.23,0.02,0.40,0.04,0.55,0.05,2.3,0.3,0.9,0.2,47,3,40,3
+309.5095,0.63,0.03,0.37,0.02,0.22,0.02,0.65,0.04,2.3,0.2,2.9,0.2,41,2,46,2
+309.6500,0.71,0.03,0.29,0.01,0.27,0.02,0.61,0.03,0.75,0.06,0.61,0.05,49,2,49,2

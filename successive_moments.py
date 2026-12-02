@@ -48,6 +48,15 @@ def mixture_moments(order=8, L=None, N=None, *, alpha=BEAM_FRACTION, sigma_b=BEA
     N selects composite midpoint integration on [-L,L]^3. With N omitted
     use exact Gaussian integrals on that box, or over all space if L is None.
     """
+    return population_moments([(1-alpha, 0.0, CORE_SIGMA, CORE_SIGMA),
+                               (alpha, BEAM_DRIFT, sigma_b, sigma_b)], order, L, N)
+
+
+def population_moments(populations, order=4, L=None, N=None):
+    """Moments of normalized gyrotropic Gaussians in a field-aligned frame.
+
+    Components are (density fraction, parallel drift, parallel sigma, perpendicular sigma).
+    """
     if order < 1 or (L is not None and L <= 0):
         raise ValueError("order and any supplied half-width must be positive")
     nodes = None
@@ -56,12 +65,10 @@ def mixture_moments(order=8, L=None, N=None, *, alpha=BEAM_FRACTION, sigma_b=BEA
             raise ValueError("sampled moments require a half-width and positive N")
         nodes = ((np.arange(N) + 0.5) / N * 2 - 1) * L
 
-    populations = [(1 - alpha, 0.0, CORE_SIGMA),
-                   (alpha, BEAM_DRIFT, sigma_b)]
     axes = []
     density = momentum = 0.0
-    for fraction, drift, sigma in populations:
-        transverse = axis_integrals(order, 0.0, sigma, 0.0, L, nodes)
+    for fraction, drift, sigma, sigma_perp in populations:
+        transverse = axis_integrals(order, 0.0, sigma_perp, 0.0, L, nodes)
         axial = axis_integrals(1, drift, sigma, 0.0, L, nodes)
         weight = fraction * transverse[0]**2
         density += weight * axial[0]
@@ -71,7 +78,7 @@ def mixture_moments(order=8, L=None, N=None, *, alpha=BEAM_FRACTION, sigma_b=BEA
     ux = momentum / density
     moments = [np.array([density]), np.array([0.0, 0.0, ux])]
     axial_axes = [axis_integrals(order, drift, sigma, ux, L, nodes)
-                  for _, drift, sigma in populations]
+                  for _, drift, sigma, _ in populations]
     for k in range(2, order + 1):
         entries = []
         for a, b, c in components(k):
@@ -80,7 +87,7 @@ def mixture_moments(order=8, L=None, N=None, *, alpha=BEAM_FRACTION, sigma_b=BEA
                 entries.append(0.0)
                 continue
             entries.append(sum(fraction * axial[a] * transverse[b] * transverse[c]
-                               for (fraction, _, _), axial, transverse in
+                               for (fraction, _, _, _), axial, transverse in
                                zip(populations, axial_axes, axes)))
         moments.append(np.array(entries))
     return moments

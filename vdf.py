@@ -20,5 +20,11 @@ def core_beam(vx, vy, vz, alpha=BEAM_FRACTION, drift=BEAM_DRIFT,
     return (1 - alpha) * core + alpha * beam
 
 
-
-
+def population_vdf(vx, vy, vz, populations):
+    """Density-weighted sum of field-aligned drifting bi-Maxwellians (x parallel)."""
+    total = 0.
+    for fraction, drift, parallel, perpendicular in populations:
+        scale = (2*np.pi)**1.5 * parallel * perpendicular**2
+        exponent = ((vx-drift)/parallel)**2 + (vy**2+vz**2)/perpendicular**2
+        total = total + fraction / scale * np.exp(-0.5*exponent)
+    return total
