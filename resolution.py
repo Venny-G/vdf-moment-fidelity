@@ -64,8 +64,3 @@ def run_study(output_dir, order=8):
     fig.tight_layout(rect=(0, 0.09, 1, 1))
     fig.savefig(output_dir / "successive_moment_errors.png", dpi=180)
     return fig
-
-
-if __name__ == "__main__":
-    run_study(Path(__file__).parent / "results")
-    plt.show()

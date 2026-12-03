@@ -1,4 +1,4 @@
-"""Reproduce the synthetic injections and Wind/SWE fit-parameter reconstructions."""
+"""Core and beam distributions for the synthetic and Wind/SWE cases."""
 import csv
 from pathlib import Path
 
@@ -94,7 +94,3 @@ def generate():
         for x,c,b,w in zip(v,*marginals):
             rows.append(dict(N=N,vx=x,core=c,primary=b,weak=w,total=c+b+w))
     write_rows(folder/'three_population_profiles.csv', rows)
-
-
-if __name__ == '__main__':
-    generate()

@@ -1,4 +1,4 @@
-"""Fall MTH 233 experiment. Run with python weak_beam.py (NumPy only)."""
+"""Weak-beam moment, entropy, and grid-alignment calculations."""
 import csv
 from math import comb
 from pathlib import Path
@@ -103,7 +103,3 @@ def write_csv():
             writer = csv.DictWriter(f, fieldnames=rows[0], lineterminator="\n")
             writer.writeheader()
             writer.writerows(rows)
-
-
-if __name__ == "__main__":
-    write_csv()

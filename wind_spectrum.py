@@ -111,7 +111,3 @@ def analyze():
     write_rows(folder/'wind_bin_predictions.csv',predictions)
     write_rows(folder/'wind_grouped_bins.csv',coarse_rows)
     write_rows(folder/'wind_profile_moments.csv',moment_rows)
-
-
-if __name__ == '__main__':
-    analyze()
