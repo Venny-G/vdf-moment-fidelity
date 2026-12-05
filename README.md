@@ -12,6 +12,12 @@ The three-population case adds the weak beam at −2 while keeping a 5% primary 
 
 In the Wind example, grouping three adjacent velocity bins removes the smaller local peak. The centroid over the 11 digitized bins shifts by 0.10 km/s. [Spectrum plot](results/wind_shoulder.png) · [Data source and digitization](data/README.md) · [Profile moments](results/wind_profile_moments.csv)
 
+## Measured Helios proton spectrum
+
+Helios 1 recorded the fast-wind spectrum in Stansby et al. (2020), Fig. 1, on 15 March 1975 at 00:00:53 UT. Of 32 measured speed channels, 23 fall fully below the published proton/alpha divider. The authors’ archived 3-D estimates for this scan imply a beam number fraction of 8.91%. Fitting two Gaussian components to that one-dimensional profile assigns 9.97% of the fitted area in this window to the faster component. Grouping adjacent channels in pairs from the low-speed edge increases its fitted share to 24.05% and its width from 52 to 111 km/s. Over the same window and grouping, the bulk velocity vector from the directional measurements changes by 0.096% and the second central tensor by 9.44%. All triplet fits reach a parameter bound.
+
+[Scan and method](data/README.md#helios-1-fast-wind-spectrum) · [Speed-profile fits](results/helios_fits.csv) · [Profile moments](results/helios_speed_moments.csv) · [Directional moments](results/helios_velocity_moments.csv) · [Plot](results/helios_coarsening.png)
+
 ## Run the calculations
 
 Run these commands from the repository root. The simulations use NumPy. The resolution plot also uses Matplotlib, and the Wind spectrum fit uses SciPy and Matplotlib.
@@ -21,9 +27,10 @@ Run these commands from the repository root. The simulations use NumPy. The reso
 | `python run_analysis.py weak_beam` | Moments through fourth order, entropy, and beam peak recovery |
 | `python run_analysis.py beam_cases` | Two- and three-population simulations and reconstructions from published Wind fit parameters |
 | `python run_analysis.py wind_spectrum` | One- and two-Gaussian fits, grouped bins, centroid, and higher moments |
+| `python run_analysis.py helios_spectrum` | Refit the measured Helios speed profile and compare moments across bin groupings |
 | `python run_analysis.py resolution` | Grid spacing and domain-width comparison through eighth order |
 
-To run the tests, use `python -m unittest test_beam_cases test_weak_beam test_successive_moments`. For plots without a display, set `MPLBACKEND=Agg`.
+To run the tests, use `python -m unittest test_beam_cases test_weak_beam test_successive_moments test_helios_spectrum`. For plots without a display, set `MPLBACKEND=Agg`.
 
 ## Definitions
 
