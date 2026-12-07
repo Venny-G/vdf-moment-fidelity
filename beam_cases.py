@@ -4,6 +4,8 @@ from pathlib import Path
 
 import numpy as np
 
+from grids import velocity_grid
+from moments import pressure_tensor
 from successive_moments import population_moments
 from vdf import BEAM_DRIFT, BEAM_FRACTION, BEAM_SIGMA, CORE_SIGMA, population_vdf
 from weak_beam import norm, relative
@@ -51,6 +53,33 @@ def sweep(name, populations, control, L, unit):
                        perturb_abs=norm(sampled_delta-delta,k), beam_peak_fraction=peak)
 
 
+def narrow_beam_alignment():
+    """Translate the mixture and its control together on the same midpoint grid."""
+    n, limit = 24, 6.
+    vx, vy, vz, dv = velocity_grid(N=n, L=limit)
+    mixture = synthetic_populations(BEAM_FRACTION, .001, .2, -2.)
+    control = synthetic_populations(BEAM_FRACTION, 0., .2, -2.)
+
+    def reference_pressure(pops):
+        # Full-space central pressure is invariant under a common translation.
+        zz, yz, yy, xz, xy, xx = population_moments(pops, order=2)[2]
+        return np.array([[xx, xy, xz], [xy, yy, yz], [xz, yz, zz]])
+
+    exact = reference_pressure(mixture)
+    delta = exact - reference_pressure(control)
+    weak = mixture[-1]
+    true_peak = population_vdf(weak[1], 0., 0., [weak])
+    for offset in (0., .25, .5):
+        shift = offset * dv
+        coords = (vx-shift, vy-shift, vz-shift)
+        sampled = pressure_tensor(population_vdf(*coords, mixture), vx, vy, vz, dv)
+        background = pressure_tensor(population_vdf(*coords, control), vx, vy, vz, dv)
+        yield dict(N=n, L=limit, dv=dv, shift_cells_each_axis=offset,
+                   beam_peak_fraction=population_vdf(*coords, [weak]).max()/true_peak,
+                   pressure_total_rel=np.linalg.norm(sampled-exact)/np.linalg.norm(exact),
+                   pressure_perturb_rel=np.linalg.norm(sampled-background-delta)/np.linalg.norm(delta))
+
+
 def write_rows(path, rows):
     rows = iter(rows)
     first = next(rows)
@@ -71,6 +100,7 @@ def generate():
             control = synthetic_populations(primary, 0., width, drift)
             rows.extend(sweep(f'{label}_fraction{weak}_width{width}', pops, control, 6., 'core_sigma'))
     write_rows(folder/'beam_injections.csv', rows)
+    write_rows(folder/'narrow_beam_alignment.csv', narrow_beam_alignment())
 
     with (ROOT/'data'/'wind_swe_20081104_table1.csv').open() as f:
         rows = []
