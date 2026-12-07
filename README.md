@@ -10,6 +10,8 @@ The two-population baseline has a stationary core of width 1 and a beam of width
 
 The three-population case adds the weak beam at −2 while keeping a 5% primary beam at +2. Both beams have width 0.4. Increasing the weak fraction reduces the core fraction by the same amount. On the 12³ grid the total pressure error is 2.37%, and the error in the pressure change due to the weak beam is 28.4%. The opposite drift is a simulation choice. [Population comparisons](results/beam_injections.csv) · [Sampled profiles](results/three_population_profiles.csv)
 
+For a 0.1% third population of width 0.2 on the 24³ grid, translating the entire mixture by 0, ¼, and ½ cell along each axis changes peak recovery from 9.60% to 55.66% to 100%. Total pressure error stays below 0.07% at all three placements, while error in the weak-beam pressure change is 27.64%, 6.79%, and 32.65%, respectively. A midpoint can land on the peak while neighboring cells still sample the beam too sparsely to recover its pressure contribution. Run `python run_analysis.py beam_cases` to reproduce the [placement table](results/narrow_beam_alignment.csv).
+
 In the Wind example, grouping three adjacent velocity bins removes the smaller local peak. The centroid over the 11 digitized bins shifts by 0.10 km/s. [Spectrum plot](results/wind_shoulder.png) · [Data source and digitization](data/README.md) · [Profile moments](results/wind_profile_moments.csv)
 
 ## Measured Helios proton spectrum

@@ -2,7 +2,7 @@ import unittest
 
 import numpy as np
 
-from beam_cases import synthetic_populations, wind_populations
+from beam_cases import narrow_beam_alignment, sweep, synthetic_populations, wind_populations
 from successive_moments import components, population_moments
 from vdf import core_beam, population_vdf
 from wind_spectrum import coarsen, profile_moments
@@ -17,6 +17,18 @@ class PopulationTest(unittest.TestCase):
         self.assertAlmostEqual(sum(p[0] for p in mixture), 1.)
         self.assertEqual(mixture[1], background[1])
         self.assertAlmostEqual(population_moments(mixture)[1][-1], .098)
+
+    def test_narrow_beam_placement(self):
+        mixture = synthetic_populations(.05, .001, .2, -2.)
+        control = synthetic_populations(.05, 0., .2, -2.)
+        baseline = next(r for r in sweep("narrow", mixture, control, 6., "core_sigma")
+                        if r["N"] == 24 and r["order"] == 2)
+        rows = list(narrow_beam_alignment())
+        np.testing.assert_allclose([r["beam_peak_fraction"] for r in rows],
+                                   np.exp(-3*(.25-np.array([0., .125, .25]))**2/(2*.2**2)))
+        np.testing.assert_allclose([rows[0]["pressure_total_rel"], rows[0]["pressure_perturb_rel"]],
+                                   [baseline["total_rel"], baseline["perturb_rel"]])
+        self.assertAlmostEqual(rows[-1]["pressure_perturb_rel"], .3264937920, places=8)
 
     def test_anisotropic_moments_against_direct_grid(self):
         row = dict(core_fraction=.77,beam_fraction=.23,core_beta_parallel=.40,beam_beta_parallel=.55,
